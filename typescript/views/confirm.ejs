@@ -1,0 +1,7 @@
+<%- include("partials/header", { title: "Connect your company" }) %>
+  <p>Tripletex asked us to connect to this company:</p>
+  <%- include("partials/company") %>
+  <form method="post" action="/confirm">
+    <button>Connect</button>
+  </form>
+<%- include("partials/footer") %>

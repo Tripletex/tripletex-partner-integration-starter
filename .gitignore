@@ -1,0 +1,11 @@
+.env
+data/
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+target/
+.idea/
+.vscode/
+.DS_Store

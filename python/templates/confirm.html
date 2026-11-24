@@ -1,0 +1,9 @@
+{% extends "layout.html" %}
+{% block title %}Connect your company{% endblock %}
+{% block body %}
+<p>Tripletex asked us to connect to this company:</p>
+{% include "company.html" %}
+<form method="post" action="/confirm">
+  <button>Connect</button>
+</form>
+{% endblock %}
