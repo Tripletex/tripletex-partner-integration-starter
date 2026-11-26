@@ -1,6 +1,6 @@
 # Tripletex partner integration starter
 
-A starter app that connects a customer's Tripletex company to your integration, in TypeScript, Python and Java.
+A starter app that connects a customer's Tripletex company to your integration.
 
 [API documentation](https://tripletex.no/v2-docs) · [Developer portal](https://developer.tripletex.no/)
 
