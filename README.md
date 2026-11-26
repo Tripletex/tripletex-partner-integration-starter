@@ -4,7 +4,7 @@ A starter app that connects a customer's Tripletex company to your integration.
 
 ## Get started
 
-1. [Create an integration](https://api-test.tripletex.tech/page/partner-integrations) in the test environment, choose its entitlements and create a client secret.
+1. [Create an integration](https://api-test.tripletex.tech/page/partner-integrations), choose its entitlements and create a client secret.
 2. Start an https tunnel to `http://localhost:4000`, for example with [ngrok](https://ngrok.com/).
 3. Set up and start the app in your language: [TypeScript](typescript), [Python](python) or [Java](java).
 4. Set the integration's activation URL to your tunnel address followed by `/activate`, and click **Test activation**.
