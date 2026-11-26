@@ -29,7 +29,7 @@ logging.getLogger("werkzeug").setLevel(logging.WARNING)
 tripletex = OAuth(app).register("tripletex", client_kwargs={"code_challenge_method": "S256"}, **oauth_settings(config))
 
 
-# The activation URL is both where Tripletex starts the connection and the OAuth redirect URI.
+# The activation URL is both where the connection starts and the OAuth redirect URI.
 @app.get(urlsplit(config.activation_url).path or "/")
 def activate():
     if request.args.get("error") == "access_denied":

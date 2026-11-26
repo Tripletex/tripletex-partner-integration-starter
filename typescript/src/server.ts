@@ -28,7 +28,7 @@ app.use(session({
   cookie: { httpOnly: true, secure: true, sameSite: "lax", maxAge: 10 * 60 * 1000 },
 }));
 
-// The activation URL is both where Tripletex starts the connection and the OAuth redirect URI.
+// The activation URL is both where the connection starts and the OAuth redirect URI.
 app.get(new URL(config.activationUrl).pathname, async (req, res) => {
   if (req.query.error === "access_denied") {
     res.render("cancelled");

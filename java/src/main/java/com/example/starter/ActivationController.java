@@ -52,7 +52,7 @@ public class ActivationController {
         this.json = json;
     }
 
-    /** The activation URL is both where Tripletex starts the connection and the OAuth redirect URI. */
+    /** The activation URL is both where the connection starts and the OAuth redirect URI. */
     @GetMapping("#{T(java.net.URI).create('${tripletex.activation-url}').path}")
     public ModelAndView activate(@RequestParam(required = false) String code, @RequestParam(required = false) String error,
                                  @RequestParam(name = "error_description", required = false) String errorDescription,
