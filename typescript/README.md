@@ -8,7 +8,7 @@ npm install
 npm start
 ```
 
-The app listens on `http://localhost:4000`. Tripletex only sends customers to https addresses, so put a tunnel in front of it while you build. Use the tunnel's address followed by `/activate` as both `ACTIVATION_URL` and your integration's Aktiverings-URL. See [Try it](../README.md#try-it).
+The app listens on `http://localhost:4000`. For the tunnel and the activation URL, see [Get started](../README.md#get-started).
 
 After you connect a company, call the API for it the way a scheduled job would:
 
