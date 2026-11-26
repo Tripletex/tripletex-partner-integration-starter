@@ -32,7 +32,9 @@ sequenceDiagram
 
 - Every authorization request carries `state` and a PKCE `code_challenge` with `S256`.
 - The token response includes the connected `company`, with `id`, `name` and `organizationNumber`.
-- An access token lasts an hour. A refresh token belongs to one company: store one per company, and trade it for a new access token when you need one.
+- What the integration may do in a company is the access you choose for it in Tripletex. Authorization requests carry no `scope`.
+- An access token lasts an hour. A refresh token belongs to one company: store one per company, and trade it for a new access token when you need one. Tripletex does not rotate refresh tokens.
+- A refresh refused with `invalid_grant` means the connection has ended, usually because the customer removed the integration.
 
 ## Choose your language
 
@@ -44,7 +46,8 @@ sequenceDiagram
 
 ## Before you start
 
-- An integration in Tripletex with a client secret. Both the client ID and the secret are in the integration's *Autentisering* (authentication) section.
+- An integration in Tripletex, with its access chosen under *Velg tilganger* (choose access) and a client secret from *Opprett klienthemmelighet* (create client secret). The client ID and the secret are in the integration's *Autentisering* (authentication) section; the secret is shown only once.
+- A Tripletex company with access to the Tripletex API, for the test activation.
 - An `https` address for the app. Tripletex only redirects to `https`, so while you develop, run the app behind a tunnel such as [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/) or [ngrok](https://ngrok.com/).
 
 ## Try it
