@@ -2,13 +2,17 @@
 
 Express and [openid-client](https://github.com/panva/openid-client), for Node.js 24 or newer.
 
+## Run
+
 ```sh
-cp .env.example .env    # add your client ID, secret and activation URL
+cp .env.example .env
 npm install
 npm start
 ```
 
-The app listens on `http://localhost:4000`. For the tunnel and the activation URL, see [Get started](../README.md#get-started).
+In `.env`, set `TRIPLETEX_CLIENT_ID`, `TRIPLETEX_CLIENT_SECRET` and `ACTIVATION_URL`, your tunnel address followed by `/activate`. The app listens on `http://localhost:4000`.
+
+## Call the API
 
 After you connect a company, call the API for it the way a scheduled job would:
 
@@ -16,9 +20,9 @@ After you connect a company, call the API for it the way a scheduled job would:
 npm run call-api -- <companyId>
 ```
 
-## Where the code is
+## Code
 
-- `src/server.ts`: the activation endpoint, the whole connect flow in one place.
-- `src/callApi.ts`: later API calls, with a fresh access token from the stored refresh token.
-- `src/tripletex.ts`: Tripletex's OAuth endpoints and one API call.
-- `src/tokenStore.ts`: where refresh tokens are kept. Replace it with your database.
+- `src/server.ts`: the activation URL and the connection flow.
+- `src/callApi.ts`: later API calls with the stored refresh token.
+- `src/tripletex.ts`: Tripletex's OAuth endpoints and the API call.
+- `src/tokenStore.ts`: the refresh token store. Replace it with your database.

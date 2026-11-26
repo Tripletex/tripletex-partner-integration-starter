@@ -2,12 +2,16 @@
 
 Spring Boot and [Spring Security's OAuth 2.0 client](https://docs.spring.io/spring-security/reference/servlet/oauth2/client/index.html), for Java 21 or newer.
 
+## Run
+
 ```sh
-cp .env.example .env    # add your client ID, secret and activation URL
+cp .env.example .env
 ./mvnw spring-boot:run
 ```
 
-The app listens on `http://localhost:4000`. For the tunnel and the activation URL, see [Get started](../README.md#get-started).
+In `.env`, set `TRIPLETEX_CLIENT_ID`, `TRIPLETEX_CLIENT_SECRET` and `ACTIVATION_URL`, your tunnel address followed by `/activate`. The app listens on `http://localhost:4000`.
+
+## Call the API
 
 After you connect a company, call the API for it the way a scheduled job would:
 
@@ -15,10 +19,10 @@ After you connect a company, call the API for it the way a scheduled job would:
 ./mvnw spring-boot:run -Dspring-boot.run.main-class=com.example.starter.CallApi -Dspring-boot.run.arguments=<companyId>
 ```
 
-## Where the code is
+## Code
 
-- `ActivationController.java`: the activation endpoint, the whole connect flow in one place.
-- `CallApi.java`: later API calls, with an access token that is refreshed when it has expired.
-- `TripletexConfiguration.java`: Tripletex's OAuth endpoints, and where tokens are kept.
+In `src/main/java/com/example/starter`:
 
-All three are in `src/main/java/com/example/starter`. Tokens are kept with Spring Security's `JdbcOAuth2AuthorizedClientService`, in an H2 database under `data/`. Point `spring.datasource.url` in `application.properties` at your own database, and encrypt the tokens in production.
+- `ActivationController.java`: the activation URL and the connection flow.
+- `CallApi.java`: later API calls with the stored refresh token.
+- `TripletexConfiguration.java`: Tripletex's OAuth endpoints and the token store, an H2 database under `data/`. Point `spring.datasource.url` at your own database.
