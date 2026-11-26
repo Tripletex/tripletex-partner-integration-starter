@@ -2,8 +2,6 @@
 
 A starter app that connects a customer's Tripletex company to your integration.
 
-[API documentation](https://tripletex.no/v2-docs) · [Developer portal](https://developer.tripletex.no/)
-
 ## Get started
 
 1. [Create an integration](https://api-test.tripletex.tech/page/partner-integrations) in the test environment, choose its entitlements and create a client secret.
@@ -36,6 +34,11 @@ sequenceDiagram
 
 - Link each connected company to the signed-in user in your product.
 - Store refresh tokens encrypted in your database.
+
+## Learn more
+
+- [Tripletex API documentation](https://tripletex.no/v2-docs)
+- [Tripletex developer portal](https://developer.tripletex.no/)
 
 ## License
 
