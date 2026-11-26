@@ -9,7 +9,6 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.security.oauth2.client.AuthorizedClientServiceOAuth2AuthorizedClientManager;
 import org.springframework.security.oauth2.client.OAuth2AuthorizeRequest;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
-import org.springframework.security.oauth2.client.OAuth2AuthorizedClientManager;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientProviderBuilder;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
@@ -20,25 +19,25 @@ import org.springframework.web.client.RestClient;
 import java.util.List;
 
 /**
- * What your app does after the customer has left, for example in a scheduled job:
- * get a valid access token for the company, refreshed with its stored refresh token when it has expired, then call the API.
+ * Calls the API for a connected company, as a scheduled job in your app would. Spring Security refreshes the access
+ * token with the stored refresh token when it has expired. A refresh refused with {@code invalid_grant} means the
+ * connection has ended, usually because the customer removed the integration, and Spring Security deletes the stored
+ * connection.
  */
 @Component
 @Profile("call-api")
 public class CallApi implements ApplicationRunner, ExitCodeGenerator {
 
-    /** Tripletex wraps a single result in {@code {"value": ...}}. */
     private record CompanyResponse(Company value) {}
 
-    private final OAuth2AuthorizedClientManager authorizedClientManager;
+    private final AuthorizedClientServiceOAuth2AuthorizedClientManager authorizedClientManager;
     private final TripletexProperties properties;
     private final RestClient restClient = RestClient.create();
     private int exitCode;
 
     public CallApi(ClientRegistrationRepository clientRegistrationRepository, OAuth2AuthorizedClientService authorizedClientService, TripletexProperties properties) {
-        AuthorizedClientServiceOAuth2AuthorizedClientManager manager = new AuthorizedClientServiceOAuth2AuthorizedClientManager(clientRegistrationRepository, authorizedClientService);
-        manager.setAuthorizedClientProvider(OAuth2AuthorizedClientProviderBuilder.builder().refreshToken().build());
-        this.authorizedClientManager = manager;
+        this.authorizedClientManager = new AuthorizedClientServiceOAuth2AuthorizedClientManager(clientRegistrationRepository, authorizedClientService);
+        this.authorizedClientManager.setAuthorizedClientProvider(OAuth2AuthorizedClientProviderBuilder.builder().refreshToken().build());
         this.properties = properties;
     }
 
@@ -48,21 +47,21 @@ public class CallApi implements ApplicationRunner, ExitCodeGenerator {
 
     @Override
     public void run(ApplicationArguments args) {
-        List<String> companyIds = args.getNonOptionArgs();
-        if (companyIds.size() != 1 || !companyIds.getFirst().matches("\\d+")) {
-            usage();
-            return;
-        }
-        String companyId = companyIds.getFirst();
-        // On invalid_grant the manager removes the stored client: the customer removed the integration.
-        OAuth2AuthorizedClient authorizedClient = authorizedClientManager.authorize(OAuth2AuthorizeRequest.withClientRegistrationId(TripletexConfiguration.REGISTRATION_ID)
-            .principal(new PreAuthenticatedAuthenticationToken(companyId, null))
-            .build());
+        List<String> arguments = args.getNonOptionArgs();
+        OAuth2AuthorizedClient authorizedClient = arguments.size() == 1 ? authorize(arguments.getFirst()) : null;
         if (authorizedClient == null) {
-            usage();
+            System.err.println("Usage: ./mvnw spring-boot:run -Dspring-boot.run.main-class=com.example.starter.CallApi -Dspring-boot.run.arguments=<companyId>, for a connected company.");
+            exitCode = 1;
             return;
         }
-        System.out.println(getCompany(authorizedClient.getAccessToken().getTokenValue(), companyId));
+        // The endpoint needs no access roles, so it works for every connected company.
+        Company company = restClient.get()
+            .uri(properties.url() + "/v2/company/{id}?fields=id,name,organizationNumber", authorizedClient.getPrincipalName())
+            .headers(headers -> headers.setBearerAuth(authorizedClient.getAccessToken().getTokenValue()))
+            .retrieve()
+            .body(CompanyResponse.class)
+            .value();
+        System.out.println(company);
     }
 
     @Override
@@ -70,18 +69,9 @@ public class CallApi implements ApplicationRunner, ExitCodeGenerator {
         return exitCode;
     }
 
-    private void usage() {
-        System.err.println("Usage: ./mvnw spring-boot:run -Dspring-boot.run.main-class=com.example.starter.CallApi -Dspring-boot.run.arguments=<companyId>, for a company that is connected.");
-        exitCode = 1;
-    }
-
-    /** One real API call. It needs no roles, so it works in every company, also one without accounting. */
-    private Company getCompany(String accessToken, String companyId) {
-        return restClient.get()
-            .uri(properties.url() + "/v2/company/{id}?fields=id,name,organizationNumber", companyId)
-            .headers(headers -> headers.setBearerAuth(accessToken))
-            .retrieve()
-            .body(CompanyResponse.class)
-            .value();
+    private OAuth2AuthorizedClient authorize(String companyId) {
+        return authorizedClientManager.authorize(OAuth2AuthorizeRequest.withClientRegistrationId(TripletexConfiguration.REGISTRATION_ID)
+            .principal(new PreAuthenticatedAuthenticationToken(companyId, null))
+            .build());
     }
 }

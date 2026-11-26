@@ -1,11 +1,15 @@
+/**
+ * Calls the API for a connected company, as a scheduled job in your app would. The stored refresh token is exchanged
+ * for an access token that is valid for an hour. Tripletex does not rotate refresh tokens, so the stored one stays
+ * valid. A refresh refused with invalid_grant means the connection has ended, usually because the customer removed
+ * the integration. In your app, mark the company disconnected.
+ */
+
 import * as oauth from "openid-client";
 import { loadConfig } from "./config.ts";
 import { tokenStore } from "./tokenStore.ts";
 import { getCompany, oauthConfiguration } from "./tripletex.ts";
 
-// What your app does after the customer has left, for example in a scheduled job:
-// trade the stored refresh token for an access token, which lasts an hour, then call the API.
-// An invalid_grant error means the customer removed the integration, so mark the company disconnected.
 const config = loadConfig();
 const companyId = Number(process.argv[2]);
 const connection = companyId ? await tokenStore.find(companyId) : undefined;

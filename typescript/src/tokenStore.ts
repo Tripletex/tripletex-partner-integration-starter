@@ -7,13 +7,12 @@ export interface Connection {
   refreshToken: string;
 }
 
-/** One refresh token per customer company. In production, keep them encrypted in your database. */
+/** One refresh token per connected company. In production, store them encrypted in your database. */
 export interface TokenStore {
   save(connection: Connection): Promise<void>;
   find(companyId: number): Promise<Connection | undefined>;
 }
 
-/** Keeps connections in a JSON file that only the current user can read. */
 export class FileTokenStore implements TokenStore {
   readonly #path: string;
 

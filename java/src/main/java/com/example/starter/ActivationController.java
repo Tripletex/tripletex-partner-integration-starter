@@ -52,7 +52,7 @@ public class ActivationController {
         this.json = json;
     }
 
-    /** Tripletex sends the customer here twice: from the marketplace to start, and back with the result. */
+    /** The activation URL is both where Tripletex starts the connection and the OAuth redirect URI. */
     @GetMapping("#{T(java.net.URI).create('${tripletex.activation-url}').path}")
     public ModelAndView activate(@RequestParam(required = false) String code, @RequestParam(required = false) String error,
                                  @RequestParam(name = "error_description", required = false) String errorDescription,
@@ -67,8 +67,8 @@ public class ActivationController {
             return new ModelAndView("redirect:" + authorizationRequest.getAuthorizationRequestUri());
         }
 
-        // removeAuthorizationRequest returns null unless state matches the one saved in this browser's session,
-        // so a forwarded link cannot connect someone else's company.
+        // Only a result that started in this browser is accepted, so a link from someone else cannot connect their company to this user.
+        // removeAuthorizationRequest returns null unless state matches the request saved in this session.
         OAuth2AuthorizationRequest authorizationRequest = authorizationRequestRepository.removeAuthorizationRequest(request, response);
         if (authorizationRequest == null) {
             return new ModelAndView("failed", HttpStatus.BAD_REQUEST);
@@ -83,7 +83,7 @@ public class ActivationController {
             new OAuth2AuthorizationCodeGrantRequest(tripletex, new OAuth2AuthorizationExchange(authorizationRequest, authorizationResponse)));
         Company company = json.convertValue(tokens.getAdditionalParameters().get("company"), Company.class);
         String companyId = String.valueOf(company.id());
-        // In your product, link the company to the signed-in user here.
+        // In your app, link the company to the signed-in user here.
         authorizedClientService.saveAuthorizedClient(new OAuth2AuthorizedClient(tripletex, companyId, tokens.getAccessToken(), tokens.getRefreshToken()),
             new PreAuthenticatedAuthenticationToken(companyId, null));
         return new ModelAndView("connected", Map.of("company", company));

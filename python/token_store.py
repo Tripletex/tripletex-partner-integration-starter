@@ -10,7 +10,7 @@ class Connection(TypedDict):
 
 
 class TokenStore(Protocol):
-    """One refresh token per customer company. In production, keep them encrypted in your database."""
+    """One refresh token per connected company. In production, store them encrypted in your database."""
 
     def save(self, connection: Connection) -> None: ...
 
@@ -18,8 +18,6 @@ class TokenStore(Protocol):
 
 
 class FileTokenStore:
-    """Keeps connections in a JSON file that only the current user can read."""
-
     def __init__(self, path: Path):
         self._path = path
 

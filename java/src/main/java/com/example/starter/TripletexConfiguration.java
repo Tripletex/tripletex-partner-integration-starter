@@ -16,8 +16,8 @@ public class TripletexConfiguration {
     public static final String REGISTRATION_ID = "tripletex";
 
     /**
-     * Tripletex's OAuth 2.0 endpoints. Tripletex publishes no discovery document, so they are listed here.
-     * Spring Security 7 adds PKCE (S256) and uses client_secret_basic by default.
+     * Tripletex's OAuth 2.0 endpoints. Tripletex publishes no discovery document, so they are configured here.
+     * Spring Security 7 sends PKCE (S256) and authenticates with client_secret_basic by default, so neither is set here.
      */
     @Bean
     public ClientRegistrationRepository clientRegistrationRepository(TripletexProperties properties) {
@@ -31,7 +31,7 @@ public class TripletexConfiguration {
             .build());
     }
 
-    /** One authorized client per customer company, keyed by company ID. In production, encrypt the tokens. */
+    /** One authorized client per connected company, keyed by company ID. In production, store the tokens encrypted. */
     @Bean
     public OAuth2AuthorizedClientService authorizedClientService(JdbcOperations jdbcOperations, ClientRegistrationRepository clientRegistrationRepository) {
         return new JdbcOAuth2AuthorizedClientService(jdbcOperations, clientRegistrationRepository);

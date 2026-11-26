@@ -17,10 +17,10 @@ const tripletex = oauthConfiguration(config);
 
 const app = express();
 app.set("view engine", "ejs");
-// Tripletex only sends customers to https addresses, so the app runs behind TLS: your host's proxy, or a tunnel while you build.
+// Tripletex only redirects to https, so the app runs behind a TLS proxy or tunnel. Trusting it lets the Secure session cookie be set.
 app.set("trust proxy", 1);
-// The session only carries the few minutes between sending the customer to Tripletex and their return.
-// The default in-memory store suits one process. With several, use a shared store such as connect-redis and one shared secret from your configuration.
+// The session holds the state and PKCE verifier while the customer is at Tripletex.
+// In production with several processes or instances, use a shared store such as connect-redis and one fixed secret.
 app.use(session({
   secret: randomBytes(32).toString("hex"),
   resave: false,
@@ -28,7 +28,7 @@ app.use(session({
   cookie: { httpOnly: true, secure: true, sameSite: "lax", maxAge: 10 * 60 * 1000 },
 }));
 
-// Tripletex sends the customer here twice: from the marketplace to start, and back with the result.
+// The activation URL is both where Tripletex starts the connection and the OAuth redirect URI.
 app.get(new URL(config.activationUrl).pathname, async (req, res) => {
   if (req.query.error === "access_denied") {
     res.render("cancelled");
@@ -49,7 +49,7 @@ app.get(new URL(config.activationUrl).pathname, async (req, res) => {
     return;
   }
 
-  // A result that did not start in this browser is refused, so a forwarded link cannot connect someone else's company.
+  // Only a result that started in this browser is accepted, so a link from someone else cannot connect their company to this user.
   const authorization = req.session.authorization;
   delete req.session.authorization;
   if (!authorization) {
@@ -61,13 +61,13 @@ app.get(new URL(config.activationUrl).pathname, async (req, res) => {
     expectedState: authorization.state,
   });
   const company = tokens.company as Company;
-  // In your product, link the company to the signed-in user here.
+  // In your app, link the company to the signed-in user here.
   await tokenStore.save({ companyId: company.id, companyName: company.name, refreshToken: tokens.refresh_token! });
   res.render("connected", { company });
 });
 
 app.use((error: Error, _req: Request, res: Response, _next: NextFunction) => {
-  // Only the name and message: an error's cause can hold the code or tokens.
+  // Log the name and message only: an error's cause can contain the code or tokens.
   console.error(`${error.name}: ${error.message}`);
   res.status(502).render("error");
 });

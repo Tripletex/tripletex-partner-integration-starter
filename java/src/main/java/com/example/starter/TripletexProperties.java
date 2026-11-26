@@ -3,7 +3,6 @@ package com.example.starter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.util.StringUtils;
 
-/** Read from the environment or .env, see application.properties. */
 @ConfigurationProperties("tripletex")
 public record TripletexProperties(String clientId, String clientSecret, String activationUrl, String url) {
 

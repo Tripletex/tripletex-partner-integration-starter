@@ -9,11 +9,10 @@ class Company(TypedDict):
     id: int
     name: str
     organizationNumber: str
-    """Blank for companies without a Norwegian organization number."""
 
 
 def oauth_settings(config: Config) -> dict[str, str]:
-    """Tripletex's OAuth 2.0 endpoints. Tripletex publishes no discovery document, so they are listed here."""
+    """Tripletex's OAuth 2.0 endpoints. Tripletex publishes no discovery document, so they are configured here."""
     return {
         "client_id": config.client_id,
         "client_secret": config.client_secret,
@@ -23,7 +22,7 @@ def oauth_settings(config: Config) -> dict[str, str]:
 
 
 def get_company(tripletex: OAuth2Session, config: Config, company_id: int) -> Company:
-    """One real API call. It needs no roles, so it works in every company, also one without accounting."""
+    """The endpoint needs no access roles, so it works for every connected company."""
     response = tripletex.get(f"{config.tripletex_url}/v2/company/{company_id}", params={"fields": "id,name,organizationNumber"})
     response.raise_for_status()
     return response.json()["value"]

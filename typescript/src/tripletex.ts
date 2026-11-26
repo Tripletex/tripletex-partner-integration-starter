@@ -4,11 +4,10 @@ import type { Config } from "./config.ts";
 export type Company = {
   id: number;
   name: string;
-  /** Blank for companies without a Norwegian organization number. */
   organizationNumber: string;
 };
 
-/** Tripletex's OAuth 2.0 endpoints. Tripletex publishes no discovery document, so they are listed here. */
+/** Tripletex's OAuth 2.0 endpoints. Tripletex publishes no discovery document, so they are configured here. */
 export function oauthConfiguration(config: Config): oauth.Configuration {
   return new oauth.Configuration(
     {
@@ -22,7 +21,7 @@ export function oauthConfiguration(config: Config): oauth.Configuration {
   );
 }
 
-/** One real API call. It needs no roles, so it works in every company, also one without accounting. */
+/** The endpoint needs no access roles, so it works for every connected company. */
 export async function getCompany(config: Config, accessToken: string, companyId: number): Promise<Company> {
   const response = await fetch(`${config.tripletexUrl}/v2/company/${companyId}?fields=id,name,organizationNumber`, {
     headers: { Authorization: `Bearer ${accessToken}` },
