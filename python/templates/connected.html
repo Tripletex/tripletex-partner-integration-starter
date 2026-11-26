@@ -1,6 +1,5 @@
 {% extends "layout.html" %}
-{% block title %}Connected{% endblock %}
+{% block title %}Connected to Tripletex{% endblock %}
 {% block body %}
-<p>We can now work with this company in Tripletex:</p>
-{% include "company.html" %}
+  <p>Your Tripletex company <strong>{{ company.name }}</strong>{% if company.organizationNumber %} (org. no. {{ company.organizationNumber }}){% endif %} is now connected. You can close this page.</p>
 {% endblock %}

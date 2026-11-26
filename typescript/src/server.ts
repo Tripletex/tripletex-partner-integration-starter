@@ -1,76 +1,77 @@
 import { randomBytes } from "node:crypto";
-import cookieParser from "cookie-parser";
 import express, { type NextFunction, type Request, type Response } from "express";
+import session from "express-session";
+import * as oauth from "openid-client";
 import { loadConfig } from "./config.ts";
-import { FileTokenStore } from "./tokenStore.ts";
-import { type ExchangeResult, TripletexClient } from "./tripletex.ts";
+import { tokenStore } from "./tokenStore.ts";
+import { type Company, oauthConfiguration } from "./tripletex.ts";
+
+declare module "express-session" {
+  interface SessionData {
+    authorization: { codeVerifier: string; state: string };
+  }
+}
 
 const config = loadConfig();
-const tripletex = new TripletexClient(config);
-const tokenStore = new FileTokenStore("data/connections.json");
-
-/** Exchanges waiting for the customer to confirm the company, by the random id in their browser's cookie. */
-const pending = new Map<string, ExchangeResult>();
-const PENDING_COOKIE = "pending_connection";
-const PENDING_TTL_MS = 10 * 60 * 1000;
+const tripletex = oauthConfiguration(config);
 
 const app = express();
 app.set("view engine", "ejs");
-app.use(cookieParser());
+// Tripletex only sends customers to https addresses, so the app runs behind TLS: your host's proxy, or a tunnel while you build.
+app.set("trust proxy", 1);
+// The session only carries the few minutes between sending the customer to Tripletex and their return.
+// The default in-memory store suits one process. With several, use a shared store such as connect-redis and one shared secret from your configuration.
+app.use(session({
+  secret: randomBytes(32).toString("hex"),
+  resave: false,
+  saveUninitialized: false,
+  cookie: { httpOnly: true, secure: true, sameSite: "lax", maxAge: 10 * 60 * 1000 },
+}));
 
-// Tripletex sends the customer here with a one-time code once they activate the integration.
-// The code is all the redirect carries: which company it is comes from exchanging it.
-app.get("/activate", async (req, res) => {
-  const { code } = req.query;
-  if (typeof code !== "string") {
+// Tripletex sends the customer here twice: from the marketplace to start, and back with the result.
+app.get(new URL(config.activationUrl).pathname, async (req, res) => {
+  if (req.query.error === "access_denied") {
+    res.render("cancelled");
+    return;
+  }
+
+  if (!req.query.code && !req.query.error) {
+    const codeVerifier = oauth.randomPKCECodeVerifier();
+    const state = oauth.randomState();
+    req.session.authorization = { codeVerifier, state };
+    const authorizationUrl = oauth.buildAuthorizationUrl(tripletex, {
+      redirect_uri: config.activationUrl,
+      state,
+      code_challenge: await oauth.calculatePKCECodeChallenge(codeVerifier),
+      code_challenge_method: "S256",
+    });
+    res.redirect(authorizationUrl.href);
+    return;
+  }
+
+  // A result that did not start in this browser is refused, so a forwarded link cannot connect someone else's company.
+  const authorization = req.session.authorization;
+  delete req.session.authorization;
+  if (!authorization) {
     res.status(400).render("error");
     return;
   }
-  const exchange = await tripletex.exchangeCode(code);
-
-  const id = randomBytes(32).toString("base64url");
-  pending.set(id, exchange);
-  setTimeout(() => pending.delete(id), PENDING_TTL_MS).unref();
-  // SameSite=Lax keeps other sites from posting the confirm form on the customer's behalf.
-  res.cookie(PENDING_COOKIE, id, { httpOnly: true, secure: true, sameSite: "lax", maxAge: PENDING_TTL_MS });
-  // A redirect also drops the used code from the address bar and the browser history.
-  res.redirect(303, "/confirm");
+  const tokens = await oauth.authorizationCodeGrant(tripletex, new URL(req.originalUrl, config.activationUrl), {
+    pkceCodeVerifier: authorization.codeVerifier,
+    expectedState: authorization.state,
+  });
+  const company = tokens.company as Company;
+  // In your product, link the company to the signed-in user here.
+  await tokenStore.save({ companyId: company.id, companyName: company.name, refreshToken: tokens.refresh_token! });
+  res.render("connected", { company });
 });
 
-// The customer confirms the company before it is linked, so a forwarded activation link cannot connect
-// someone else's company. In your app, this is where you link the company to the signed-in user.
-app.get("/confirm", (req, res) => {
-  const exchange = pending.get(req.cookies[PENDING_COOKIE]);
-  if (!exchange) {
-    res.status(400).render("error");
-    return;
-  }
-  res.render("confirm", { company: exchange.company });
-});
-
-app.post("/confirm", async (req, res) => {
-  const id = req.cookies[PENDING_COOKIE];
-  const exchange = pending.get(id);
-  if (!exchange) {
-    res.status(400).render("error");
-    return;
-  }
-  pending.delete(id);
-  res.clearCookie(PENDING_COOKIE);
-
-  const { refreshToken, company } = exchange;
-  const sessionToken = await tripletex.createSessionToken(refreshToken);
-  const connectedCompany = await tripletex.getCompany(sessionToken, company.id);
-  await tokenStore.save({ companyId: company.id, companyName: company.name, refreshToken });
-  res.render("connected", { company: connectedCompany });
-});
-
-// Customers see a generic page. The logged error names the endpoint and status, never the code or a token.
 app.use((error: Error, _req: Request, res: Response, _next: NextFunction) => {
-  console.error(error);
+  // Only the name and message: an error's cause can hold the code or tokens.
+  console.error(`${error.name}: ${error.message}`);
   res.status(502).render("error");
 });
 
 app.listen(config.port, () => {
-  console.log(`Listening on http://localhost:${config.port}, calling ${config.apiUrl}`);
+  console.log(`Listening on http://localhost:${config.port}, connecting to ${config.tripletexUrl}`);
 });

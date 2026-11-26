@@ -1,59 +1,29 @@
-from dataclasses import dataclass
+from typing import TypedDict
 
-import requests
+from authlib.integrations.requests_client import OAuth2Session
 
 from config import Config
 
 
-@dataclass(frozen=True)
-class Company:
+class Company(TypedDict):
     id: int
     name: str
-    organization_number: str
+    organizationNumber: str
     """Blank for companies without a Norwegian organization number."""
 
 
-@dataclass(frozen=True)
-class ExchangeResult:
-    refresh_token: str
-    company: Company
+def oauth_settings(config: Config) -> dict[str, str]:
+    """Tripletex's OAuth 2.0 endpoints. Tripletex publishes no discovery document, so they are listed here."""
+    return {
+        "client_id": config.client_id,
+        "client_secret": config.client_secret,
+        "authorization_endpoint": f"{config.tripletex_url}/oauth/authorize",
+        "token_endpoint": f"{config.tripletex_url}/v2/oauth/token",
+    }
 
 
-class TripletexClient:
-    """The three Tripletex API calls the partner integration flow needs."""
-
-    def __init__(self, config: Config):
-        self._config = config
-
-    def exchange_code(self, code: str) -> ExchangeResult:
-        """Redeems the one-time code from the activation redirect. A code works once, within 60 seconds."""
-        value = self._post("/partnerIntegration/activation/:exchange", {"code": code})
-        return ExchangeResult(value["refreshToken"], _company(value["company"]))
-
-    def create_session_token(self, refresh_token: str) -> str:
-        """Trades a refresh token for a session token that is valid for 15 minutes."""
-        return self._post("/token/session/:createFromRefreshToken", {"refreshToken": refresh_token, "ttlSeconds": 900})["token"]
-
-    def get_company(self, session_token: str, company_id: int) -> Company:
-        """Needs no roles, so it works in every company, also one without accounting."""
-        value = self._request(
-            "GET",
-            f"/company/{company_id}",
-            params={"fields": "id,name,organizationNumber"},
-            headers={"Authorization": f"Bearer {session_token}"},
-        )
-        return _company(value)
-
-    def _post(self, path: str, body: dict) -> dict:
-        """Calls that only the integration may make authenticate with its client credentials."""
-        return self._request("POST", path, json=body, auth=(self._config.client_id, self._config.client_secret))
-
-    def _request(self, method: str, path: str, **kwargs) -> dict:
-        response = requests.request(method, self._config.api_url + path, timeout=30, **kwargs)
-        if not response.ok:
-            raise RuntimeError(f"Tripletex answered {response.status_code} on {path}")
-        return response.json()["value"]
-
-
-def _company(value: dict) -> Company:
-    return Company(value["id"], value["name"], value["organizationNumber"])
+def get_company(tripletex: OAuth2Session, config: Config, company_id: int) -> Company:
+    """One real API call. It needs no roles, so it works in every company, also one without accounting."""
+    response = tripletex.get(f"{config.tripletex_url}/v2/company/{company_id}", params={"fields": "id,name,organizationNumber"})
+    response.raise_for_status()
+    return response.json()["value"]

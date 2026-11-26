@@ -1,9 +1,0 @@
-<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Connect your company', ~{::main})}">
-<main>
-  <p>Tripletex asked us to connect to this company:</p>
-  <p th:replace="~{company :: details}"></p>
-  <form method="post" action="/confirm">
-    <button>Connect</button>
-  </form>
-</main>
-</html>

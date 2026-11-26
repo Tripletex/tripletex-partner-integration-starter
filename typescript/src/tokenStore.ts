@@ -7,9 +7,10 @@ export interface Connection {
   refreshToken: string;
 }
 
-/** One refresh token per customer company. Replace the file store with your database before production. */
+/** One refresh token per customer company. In production, keep them encrypted in your database. */
 export interface TokenStore {
   save(connection: Connection): Promise<void>;
+  find(companyId: number): Promise<Connection | undefined>;
 }
 
 /** Keeps connections in a JSON file that only the current user can read. */
@@ -27,6 +28,10 @@ export class FileTokenStore implements TokenStore {
     await writeFile(this.#path, JSON.stringify(connections, null, 2), { mode: 0o600 });
   }
 
+  async find(companyId: number): Promise<Connection | undefined> {
+    return (await this.#readAll())[companyId];
+  }
+
   async #readAll(): Promise<Record<number, Connection>> {
     try {
       return JSON.parse(await readFile(this.#path, "utf8"));
@@ -38,3 +43,5 @@ export class FileTokenStore implements TokenStore {
     }
   }
 }
+
+export const tokenStore: TokenStore = new FileTokenStore("data/connections.json");

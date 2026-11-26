@@ -1,14 +1,15 @@
 package com.example.starter;
 
-import jakarta.validation.constraints.NotBlank;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.validation.annotation.Validated;
+import org.springframework.util.StringUtils;
 
-/** Read from .env. Startup stops with the message below when a credential is missing. */
-@Validated
+/** Read from the environment or .env, see application.properties. */
 @ConfigurationProperties("tripletex")
-public record TripletexProperties(
-    @NotBlank(message = "set TRIPLETEX_CLIENT_ID in .env") String clientId,
-    @NotBlank(message = "set TRIPLETEX_CLIENT_SECRET in .env") String clientSecret,
-    String apiUrl
-) {}
+public record TripletexProperties(String clientId, String clientSecret, String activationUrl, String url) {
+
+    public TripletexProperties {
+        if (!StringUtils.hasText(clientId) || !StringUtils.hasText(clientSecret) || !StringUtils.hasText(activationUrl) || !StringUtils.hasText(url)) {
+            throw new IllegalStateException("Set TRIPLETEX_CLIENT_ID, TRIPLETEX_CLIENT_SECRET, ACTIVATION_URL and TRIPLETEX_URL. Copy .env.example to .env and fill them in.");
+        }
+    }
+}

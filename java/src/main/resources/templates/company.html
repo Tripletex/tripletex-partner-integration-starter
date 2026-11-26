@@ -1,4 +1,0 @@
-<p xmlns:th="http://www.thymeleaf.org" th:fragment="details">
-  <strong th:text="${company.name}"></strong>
-  <th:block th:unless="${#strings.isEmpty(company.organizationNumber)}"><br>Organization number <span th:text="${company.organizationNumber}"></span></th:block>
-</p>

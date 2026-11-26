@@ -1,31 +1,62 @@
 # Tripletex partner integration starter
 
-A small app that connects a customer's Tripletex company to your integration. It is the code behind your integration's activation URL, ready to run and to copy into your own product. The same app is here in TypeScript, Python and Java.
+A ready-to-run app that connects a customer's Tripletex company to your integration, in TypeScript, Python and Java. Run it, then build your integration on it.
 
-## What happens
+[API documentation](https://tripletex.no/v2-docs) · [Developer portal](https://developer.tripletex.no/)
 
-1. The customer activates your integration in Tripletex.
-2. Tripletex sends the customer's browser to your activation URL with a one-time `code`.
-3. The app exchanges the code for a refresh token and the company it belongs to, authenticating with your client ID and secret. A code works once, within 60 seconds.
-4. The app shows the company and asks the customer to confirm it. Only then does it store the refresh token for that company.
-5. The app trades the refresh token for a session token and reads the company with it, to show the connection works.
+## How it works
 
-The redirect carries nothing but the code. Always take the company from the exchange, never from the URL.
+Connecting a company is the OAuth 2.0 authorization code flow with PKCE, started from Tripletex's marketplace. Any standard OAuth 2.0 client library can do it; each starter uses the common one for its language.
 
-## Run it
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif", "actorBkg": "#0a41fa", "actorBorder": "#0a41fa", "actorTextColor": "#ffffff", "actorLineColor": "#767d8c", "signalColor": "#767d8c", "signalTextColor": "#767d8c"}, "themeCSS": ".actor-line { stroke-dasharray: 2 5; stroke-opacity: 0.45; }", "sequence": {"mirrorActors": false, "actorMargin": 110, "messageMargin": 46}}}%%
+sequenceDiagram
+    participant Customer
+    participant Tripletex
+    participant App as Your app
+    Customer->>Tripletex: Activates your integration
+    Tripletex-->>App: Redirect to your activation URL
+    App-->>Tripletex: Redirect to authorize
+    Customer->>Tripletex: Approves
+    Tripletex-->>App: Redirect with code
+    App->>Tripletex: Code, verifier, client ID and secret
+    Tripletex-->>App: Tokens and company
+    App->>Tripletex: API requests with access token
+```
 
-You need an integration in Tripletex with a client secret. In the folder for your language, copy `.env.example` to `.env` and fill in your client ID and secret. Then:
+| | |
+| --- | --- |
+| Authorization endpoint | `{base URL}/oauth/authorize` |
+| Token endpoint | `{base URL}/v2/oauth/token` |
+| Base URL | `https://api-test.tripletex.tech` while you build, `https://tripletex.no` in production |
 
-| Language | Needs | Start |
-| --- | --- | --- |
-| TypeScript (Express) | Node.js 24+ | `npm install && npm start` |
-| Python (Flask) | Python 3.10+ | `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/python app.py` |
-| Java (Spring Boot) | Java 21+ | `./mvnw spring-boot:run` |
+- Every authorization request carries `state` and a PKCE `code_challenge` with `S256`.
+- The token response includes the connected `company`, with `id`, `name` and `organizationNumber`.
+- An access token lasts an hour. A refresh token belongs to one company: store one per company, and trade it for a new access token when you need one.
 
-The app listens on `http://localhost:4000`. Test activation only redirects to `https` addresses, so expose the app through a tunnel such as `cloudflared tunnel --url http://localhost:4000` or `ngrok http 4000`. Set your integration's Aktiverings-URL to the tunnel address followed by `/activate`, then click **Test aktiveringen**. That installs the integration in your own company and sends you through the flow above.
+## Choose your language
+
+| Language | Framework | OAuth library | |
+| --- | --- | --- | --- |
+| TypeScript | Express | openid-client | [typescript](typescript) |
+| Python | Flask | Authlib | [python](python) |
+| Java | Spring Boot | Spring Security | [java](java) |
+
+## Before you start
+
+- An integration in Tripletex with a client secret. Both the client ID and the secret are in the integration's *Autentisering* (authentication) section.
+- An `https` address for the app. Tripletex only redirects to `https`, so while you develop, run the app behind a tunnel such as [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/) or [ngrok](https://ngrok.com/).
+
+## Try it
+
+Start a tunnel to `http://localhost:4000`, and set `ACTIVATION_URL` in `.env` to the tunnel address followed by `/activate`. Start the app, and register the same value as your integration's *Aktiverings-URL* (activation URL). Click *Test aktiveringen* (test the activation): Tripletex sends you through the flow for your own company and on to the app, which shows the connected company.
 
 ## Before production
 
-- **Your users.** The pages are placeholders for your own. Keep the confirm step, and when the customer confirms, link the company to the user signed in to your product. That link is what keeps a forwarded activation link from connecting someone else's company.
-- **Token storage.** Refresh tokens are kept in `data/connections.json`. Store them in your database, encrypted, and replace the file token store.
-- **Hosting.** Serve the app over `https`, and run Python under a production server such as Gunicorn. Connections waiting for the customer's confirmation are held in memory for 10 minutes, so run a single process or move them to a shared store.
+- **Your users.** Link the company to the user signed in to your product, at the spot marked in the code.
+- **Token storage.** Refresh tokens are kept in a local store in each app's `data/` folder. Store them in your database, encrypted.
+- **Hosting.** Serve the app over `https`. If you run more than one instance, they must share the session: see the comment where each app sets it up.
+
+## License
+
+[MIT](LICENSE)
