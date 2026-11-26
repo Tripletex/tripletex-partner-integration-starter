@@ -13,7 +13,7 @@ Tripletex takes you through the connection for your own company and back to the 
 
 ## How it works
 
-Connecting a company is the OAuth 2.0 authorization code flow with PKCE. It starts at your activation URL, reached from Tripletex's marketplace as shown here or from a link in your product.
+Connecting a company is the OAuth 2.0 authorization code flow with PKCE.
 
 ```mermaid
 sequenceDiagram
