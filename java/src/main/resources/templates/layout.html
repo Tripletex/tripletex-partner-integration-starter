@@ -1,0 +1,12 @@
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="page(title, body)">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title}"></title>
+  <style>body { font-family: system-ui, sans-serif; max-width: 32rem; margin: 4rem auto; padding: 0 1rem; line-height: 1.5 }</style>
+</head>
+<body>
+  <h1 th:text="${title}"></h1>
+  <th:block th:replace="${body}"></th:block>
+</body>
+</html>
