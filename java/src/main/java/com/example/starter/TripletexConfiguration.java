@@ -1,5 +1,6 @@
 package com.example.starter;
 
+import org.springframework.boot.web.servlet.ServletContextInitializer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcOperations;
@@ -29,6 +30,12 @@ public class TripletexConfiguration {
             .authorizationUri(properties.url() + "/oauth/authorize")
             .tokenUri(properties.url() + "/v2/oauth/token")
             .build());
+    }
+
+    /** The session cookie is Secure whenever the activation URL is https. */
+    @Bean
+    public ServletContextInitializer sessionCookie(TripletexProperties properties) {
+        return servletContext -> servletContext.getSessionCookieConfig().setSecure(properties.activationUrl().startsWith("https:"));
     }
 
     /** One authorized client per connected company, keyed by company ID. In production, store the tokens encrypted. */

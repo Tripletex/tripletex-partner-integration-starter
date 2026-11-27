@@ -17,7 +17,7 @@ const tripletex = oauthConfiguration(config);
 
 const app = express();
 app.set("view engine", "ejs");
-// Tripletex only redirects to https, so the app runs behind a TLS proxy or tunnel. Trusting it lets the Secure session cookie be set.
+// In production the app runs behind a TLS proxy. Trusting it lets the Secure session cookie be set.
 app.set("trust proxy", 1);
 // The session holds the state and PKCE verifier while the customer is at Tripletex.
 // In production with several processes or instances, use a shared store such as connect-redis and one fixed secret.
@@ -25,7 +25,7 @@ app.use(session({
   secret: randomBytes(32).toString("hex"),
   resave: false,
   saveUninitialized: false,
-  cookie: { httpOnly: true, secure: true, sameSite: "lax", maxAge: 10 * 60 * 1000 },
+  cookie: { httpOnly: true, secure: config.activationUrl.startsWith("https:"), sameSite: "lax", maxAge: 10 * 60 * 1000 },
 }));
 
 // The activation URL is both where the connection starts and the OAuth redirect URI.

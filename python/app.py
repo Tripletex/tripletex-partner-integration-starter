@@ -19,7 +19,7 @@ app = Flask(__name__)
 # In production with several processes or instances, give them one fixed key from your configuration.
 app.config.update(
     SECRET_KEY=secrets.token_hex(32),
-    SESSION_COOKIE_SECURE=True,
+    SESSION_COOKIE_SECURE=config.activation_url.startswith("https:"),
     SESSION_COOKIE_SAMESITE="Lax",
     PERMANENT_SESSION_LIFETIME=timedelta(minutes=10),
 )

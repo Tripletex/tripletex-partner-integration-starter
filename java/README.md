@@ -9,7 +9,7 @@ cp .env.example .env
 ./mvnw spring-boot:run
 ```
 
-In `.env`, set `TRIPLETEX_CLIENT_ID`, `TRIPLETEX_CLIENT_SECRET` and `ACTIVATION_URL`, your tunnel address followed by `/activate`. The app listens on `http://localhost:4000`.
+In `.env`, set `TRIPLETEX_CLIENT_ID` and `TRIPLETEX_CLIENT_SECRET`. The app listens on `http://localhost:4000`.
 
 ## Call the API
 
