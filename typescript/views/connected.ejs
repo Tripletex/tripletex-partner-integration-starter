@@ -1,0 +1,3 @@
+<%- include("partials/header", { title: "Connected to Tripletex" }) %>
+  <p>Your Tripletex company <strong><%= company.name %></strong><% if (company.organizationNumber) { %> (org. no. <%= company.organizationNumber %>)<% } %> is now connected. You can close this page.</p>
+<%- include("partials/footer") %>
