@@ -1,0 +1,4 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Connected to Tripletex', ~{::p})}">
+<p>Your Tripletex company <strong th:text="${company.name}"></strong><th:block th:unless="${#strings.isEmpty(company.organizationNumber)}" th:text="| (org. no. ${company.organizationNumber})|"></th:block> is now connected. You can close this page.</p>
+</html>
