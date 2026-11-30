@@ -11,6 +11,9 @@ permissions:
 jobs:
   typescript:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [24, 26]
     defaults:
       run:
         working-directory: typescript
@@ -18,7 +21,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version: ${{ matrix.node }}
           cache: npm
           cache-dependency-path: typescript/package-lock.json
       - run: npm ci
@@ -26,6 +29,9 @@ jobs:
 
   python:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.15"]
     defaults:
       run:
         working-directory: python
@@ -33,12 +39,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.11"
+          python-version: ${{ matrix.python }}
       - run: pip install -r requirements.txt
       - run: python -m py_compile *.py
 
   java:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        java: [21, 25]
     defaults:
       run:
         working-directory: java
@@ -47,6 +56,6 @@ jobs:
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: 21
+          java-version: ${{ matrix.java }}
           cache: maven
       - run: ./mvnw --batch-mode verify
