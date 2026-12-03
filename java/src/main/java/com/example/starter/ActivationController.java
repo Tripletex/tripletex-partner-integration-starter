@@ -72,7 +72,7 @@ public class ActivationController {
         // removeAuthorizationRequest returns null unless state matches the request saved in this session.
         OAuth2AuthorizationRequest authorizationRequest = authorizationRequestRepository.removeAuthorizationRequest(request, response);
         if (authorizationRequest == null) {
-            return new ModelAndView("failed", HttpStatus.BAD_REQUEST);
+            return new ModelAndView("error", HttpStatus.BAD_REQUEST);
         }
         if (error != null) {
             throw new OAuth2AuthorizationException(new OAuth2Error(error, errorDescription, null));
@@ -92,8 +92,9 @@ public class ActivationController {
 
     @ExceptionHandler
     @ResponseStatus(HttpStatus.BAD_GATEWAY)
-    public String failed(Exception exception) {
-        log.error("Connecting to Tripletex failed", exception);
-        return "failed";
+    public String error(Exception exception) {
+        // Log the type and message only: an exception's cause can contain the code or tokens.
+        log.error("{}: {}", exception.getClass().getSimpleName(), exception.getMessage());
+        return "error";
     }
 }

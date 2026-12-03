@@ -6,10 +6,15 @@ Spring Boot and [Spring Security's OAuth 2.0 client](https://docs.spring.io/spri
 
 ```sh
 cp .env.example .env
+```
+
+In `.env`, set `TRIPLETEX_CLIENT_ID` and `TRIPLETEX_CLIENT_SECRET`. Then start the app:
+
+```sh
 ./mvnw spring-boot:run
 ```
 
-In `.env`, set `TRIPLETEX_CLIENT_ID` and `TRIPLETEX_CLIENT_SECRET`. The app listens on `http://localhost:4000`.
+The app listens on `http://localhost:4000`.
 
 ## Call the API
 
