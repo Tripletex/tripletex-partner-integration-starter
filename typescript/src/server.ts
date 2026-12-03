@@ -53,7 +53,7 @@ app.get(new URL(config.activationUrl).pathname, async (req, res) => {
   // Only a result that started in this browser is accepted, so a link from someone else cannot connect their company to this user.
   const authorization = req.session.authorization;
   delete req.session.authorization;
-  if (!authorization) {
+  if (!authorization || req.query.state !== authorization.state) {
     res.status(400).render("error");
     return;
   }

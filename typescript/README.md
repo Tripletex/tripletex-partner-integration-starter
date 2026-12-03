@@ -6,11 +6,16 @@ Express and [openid-client](https://github.com/panva/openid-client), for Node.js
 
 ```sh
 cp .env.example .env
+```
+
+In `.env`, set `TRIPLETEX_CLIENT_ID` and `TRIPLETEX_CLIENT_SECRET`. Then start the app:
+
+```sh
 npm install
 npm start
 ```
 
-In `.env`, set `TRIPLETEX_CLIENT_ID` and `TRIPLETEX_CLIENT_SECRET`. The app listens on `http://localhost:4000`.
+The app listens on `http://localhost:4000`.
 
 ## Call the API
 

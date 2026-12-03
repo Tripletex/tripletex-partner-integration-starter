@@ -6,12 +6,17 @@ Flask and [Authlib](https://docs.authlib.org/), for Python 3.11 or newer.
 
 ```sh
 cp .env.example .env
+```
+
+In `.env`, set `TRIPLETEX_CLIENT_ID` and `TRIPLETEX_CLIENT_SECRET`. Then start the app:
+
+```sh
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python app.py
 ```
 
-In `.env`, set `TRIPLETEX_CLIENT_ID` and `TRIPLETEX_CLIENT_SECRET`. The app listens on `http://localhost:4000`.
+The app listens on `http://localhost:4000`.
 
 ## Call the API
 

@@ -7,11 +7,13 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.oauth2.client.AuthorizedClientServiceOAuth2AuthorizedClientManager;
+import org.springframework.security.oauth2.client.ClientAuthorizationException;
 import org.springframework.security.oauth2.client.OAuth2AuthorizeRequest;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientProviderBuilder;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.security.oauth2.core.OAuth2ErrorCodes;
 import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationToken;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -48,7 +50,18 @@ public class CallApi implements ApplicationRunner, ExitCodeGenerator {
     @Override
     public void run(ApplicationArguments args) {
         List<String> arguments = args.getNonOptionArgs();
-        OAuth2AuthorizedClient authorizedClient = arguments.size() == 1 ? authorize(arguments.getFirst()) : null;
+        OAuth2AuthorizedClient authorizedClient;
+        try {
+            authorizedClient = arguments.size() == 1 ? authorize(arguments.getFirst()) : null;
+        } catch (ClientAuthorizationException exception) {
+            if (!OAuth2ErrorCodes.INVALID_GRANT.equals(exception.getError().getErrorCode())) {
+                throw exception;
+            }
+            // In your app, mark the company disconnected here.
+            System.err.println("The connection to company " + arguments.getFirst() + " has ended.");
+            exitCode = 1;
+            return;
+        }
         if (authorizedClient == null) {
             System.err.println("Usage: ./mvnw spring-boot:run -Dspring-boot.run.main-class=com.example.starter.CallApi -Dspring-boot.run.arguments=<companyId>, for a connected company.");
             exitCode = 1;
