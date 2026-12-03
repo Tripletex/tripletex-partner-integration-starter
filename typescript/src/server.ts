@@ -68,7 +68,7 @@ app.get(new URL(config.activationUrl).pathname, async (req, res) => {
 });
 
 app.use((error: Error, _req: Request, res: Response, _next: NextFunction) => {
-  // Log the name and message only: an error's cause can contain the code or tokens.
+  // Log the name and message only: the error's cause holds Tripletex's raw response, which can contain tokens.
   console.error(`${error.name}: ${error.message}`);
   res.status(502).render("error");
 });

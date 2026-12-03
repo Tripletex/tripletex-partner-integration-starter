@@ -93,8 +93,7 @@ public class ActivationController {
     @ExceptionHandler
     @ResponseStatus(HttpStatus.BAD_GATEWAY)
     public String error(Exception exception) {
-        // Log the type and message only: an exception's cause can contain the code or tokens.
-        log.error("{}: {}", exception.getClass().getSimpleName(), exception.getMessage());
+        log.error("Connecting to Tripletex failed", exception);
         return "error";
     }
 }
