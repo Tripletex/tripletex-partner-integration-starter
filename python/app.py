@@ -55,8 +55,7 @@ def activate():
 def error(exception: Exception):
     if isinstance(exception, HTTPException):
         return exception
-    # Log the type and message only: a chained exception can contain the code or tokens.
-    app.logger.error("%s: %s", type(exception).__name__, exception)
+    app.logger.exception("Connecting to Tripletex failed")
     return render_template("error.html"), 502
 
 
