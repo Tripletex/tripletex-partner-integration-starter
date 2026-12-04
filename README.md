@@ -16,7 +16,7 @@ Tripletex returns you to the app, which shows the connected company.
 
 ## Go to production
 
-1. [Ask API support](https://developer.tripletex.no/contact-us/) for a partner account in production, and create the integration there.
+1. Get a partner account in production, as described in [Set up your integration](https://developer.tripletex.no/docs/documentation/partner-integrations/set-up/), and create the integration there.
 2. At the activation URL, sign the user in to your product, and save the connected company on their account.
 3. Store refresh tokens encrypted in your own database, in place of the starter's local file.
 4. In `.env`, use the production integration's client ID, client secret and HTTPS activation URL, and set `TRIPLETEX_URL` to `https://tripletex.no`.
